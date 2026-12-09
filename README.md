@@ -17,11 +17,12 @@
 
 There are small tasks you reach for constantly while coding — checking JSON, encoding Base64, decoding a JWT, formatting SQL. DevKin eliminates the friction of opening a browser tab, finding a site, and typing it in.
 
-DevKin is a native macOS app that bundles the developer tools you use most into one place. macOS 12 Monterey or later, Apple Silicon and Intel Mac supported.
+DevKin is a native macOS app (Swift · SwiftUI) that bundles the developer tools you use most into one place. macOS 14 Sonoma or later, one universal app for Apple Silicon and Intel Macs.
 
 - **Instant access** — All tools in one place. Open any tool immediately via the `devkin://` deep link
 - **Launcher compatible** — Works with the Quick Link feature of third-party launchers like Raycast and Alfred
-- **UX** — Handy shortcuts, clipboard auto-fill on deep link, instant conversion as you type, drag-and-drop, per-feature samples
+- **UX** — Handy shortcuts, ⌘L command palette, clipboard auto-fill on deep link, instant conversion as you type, drag-and-drop, per-feature samples, light and dark appearance
+- **Local** — Conversions run on your Mac and DevKin never uploads your input. HTML and Markdown previews do load external images, styles, and other resources referenced in the content, and HTML scripts you enable can reach the network.
 
 Bug reports and feature suggestions are welcome at [Issues](https://github.com/lsh2613/homebrew-devkin/issues). Direct contact: devkin.2605@gmail.com
 
@@ -31,21 +32,21 @@ Bug reports and feature suggestions are welcome at [Issues](https://github.com/l
 
 | Feature | Description | Deep Link |
 |---------|-------------|-----------|
-| Byte Converter | Enter a value in any unit and watch it convert across every unit instantly | `devkin://byte` |
-| Length Converter | Enter a length in any unit and watch it convert across every unit instantly | `devkin://length` |
-| Base Converter | Enter a value in one base and watch it convert to all other bases instantly. Custom base 2–36 supported | `devkin://base` |
 | JSON Converter | Visualize JSON as a navigable tree. Text and key-path search, error location, Auto-fix | `devkin://json` |
+| SQL Formatter | Auto-format SQL queries. Keyword case, indent options, syntax highlighting | `devkin://sql` |
+| Text Diff | Compare two texts line-by-line and word-by-word, highlighting additions, deletions, and changes | `devkin://diff` |
+| Text Inspector | Character count, code points, words, lines, and byte size by encoding | `devkin://text` |
+| Regex Tester | Test regular expressions with live match visualization. 6 flags, capture groups, built-in cheatsheet | `devkin://regex` |
 | Base64 String Converter | Two-way conversion between plain text and Base64 strings | `devkin://base64-string` |
 | Base64 Image Converter | Encode images to Base64 or decode Base64 back into an image. Drag-and-drop, live preview | `devkin://base64-image` |
 | JWT Converter | Decode, verify, and sign JWT tokens. Supports HS/RS/ES/PS/EdDSA | `devkin://jwt` |
-| SQL Formatter | Auto-format SQL queries. Keyword case, indent options, syntax highlighting | `devkin://sql` |
-| Text Diff | Compare two texts line-by-side and word-by-word, highlighting additions, deletions, and changes | `devkin://diff` |
-| Text Inspector | Character count, code points, words, lines, and byte size by encoding | `devkin://text` |
-| Markdown Preview | Live Markdown rendering. GitHub-Flavored Markdown, copy as HTML | `devkin://md` |
-| HTML Preview | Render HTML source instantly. Optional script execution (sandboxed) | `devkin://html` |
 | QR Code Converter | Generate QR codes (URL/WiFi/vCard, etc.) or decode from an image. Export as PNG/SVG | `devkin://qr` |
-| Regex Tester | Test regular expressions with live match visualization. 6 flags, capture groups, built-in cheatsheet | `devkin://regex` |
-| Time Converter | Two-way conversion across Local, UTC, KST, and Unix time. Unit toggle (s/ms), custom format | `devkin://time` |
+| Byte Converter | Enter a value in any unit and watch it convert across every unit instantly | `devkin://byte` |
+| Length Converter | Enter a length in any unit and watch it convert across every unit instantly | `devkin://length` |
+| Base Converter | Enter a value in one base and watch it convert to all other bases instantly. Custom base 2–36 supported | `devkin://base` |
+| Time Converter | Convert between UTC, KST, and Unix time, with Local time shown as output. Unit toggle (s/ms), custom format | `devkin://time` |
+| Markdown Preview | Live Markdown rendering. GitHub-Flavored Markdown, copy as HTML | `devkin://md` |
+| HTML Preview | Render HTML source instantly. Scripts off by default, optional script execution without access to the app | `devkin://html` |
 
 Deep links work from anywhere — terminal, Raycast, Alfred, browser address bar.
 
@@ -73,11 +74,11 @@ open devkin://json   # Open JSON Converter directly from the terminal
   <tr>
     <th width="50%" valign="top">
       JWT
-      <img src="docs/assets/jwt.png" alt="json" />
+      <img src="docs/assets/jwt.png" alt="jwt" />
     </th>
     <th width="50%" valign="top">
-      Text Inspector
-      <img src="docs/assets/regex.png" alt="diff" />
+      Regex
+      <img src="docs/assets/regex.png" alt="regex" />
     </th>
   </tr>
 </table>
@@ -104,9 +105,10 @@ brew trust lsh2613/devkin && brew upgrade --cask devkin
 
 Download the `.dmg` from [GitHub Releases](https://github.com/lsh2613/homebrew-devkin/releases/latest) and drag it to `/Applications`.
 
-> **macOS Gatekeeper notice**  
-> If you see "Apple cannot verify the developer" on first launch,  
-> go to **System Settings → Privacy & Security → Open Anyway**.
+> **Unsigned build and macOS Gatekeeper**  
+> DevKin is not signed with an Apple Developer ID and is not notarized by Apple; the app carries only an ad-hoc signature. The Homebrew cask verifies the download against a fixed SHA-256 and then removes the quarantine attribute — this is not an Apple identity check.  
+> If you install the `.dmg` directly and see "Apple cannot verify the developer" on first launch,  
+> go to **System Settings → Privacy & Security → Open Anyway**. Download only from the official [GitHub Releases](https://github.com/lsh2613/homebrew-devkin/releases).
 
 ---
 
@@ -114,25 +116,27 @@ Download the `.dmg` from [GitHub Releases](https://github.com/lsh2613/homebrew-d
 
 | Shortcut | Action |
 |----------|--------|
-| `⌘ L` | Expand the sidebar and focus the feature search box |
-| `⌘ K` | Clear the current feature's input (when the Clear button is enabled) |
-| `⌘ F` | Search and highlight text within the current feature's panes |
-| `⌘ T` | Open a new tab (duplicates the active feature) |
-| `⌘ W` | Close the active tab |
-| `⌘ ⇧ [` / `⌘ ⇧ ]` | Switch to the previous / next tab |
-| `⌘ 1` | Expand / collapse the sidebar |
-| `↑` / `↓` | Move between items in the feature list; from the search box, step to the active feature |
-| `Enter` | Open the selected feature / open the first search result |
-| `Esc` | Move focus to the feature page / clear the search query |
+| `⌘ L` | Open the feature & command palette (`⌘ Enter` opens the result in a new tab) |
+| `⌘ K` | Clear the current feature's input |
+| `⌘ F` | Search within the current feature's content (`Enter` / `⇧ Enter` next / previous, `Esc` closes) |
+| `⌘ 1` | Expand / collapse the sidebar; focus moves to the feature list when expanded, to the feature page when collapsed |
+| `⌘ T` | Duplicate the current tab (feature and input) |
+| `⌘ W` | Close the current tab; closes the window if it is the last tab |
+| `⌘ ⇧ [` / `⌘ ⇧ ]` | Switch to the previous / next tab; then `Esc` or `Enter` moves focus to the feature page |
+| `↑` / `↓` | Move between items in the feature list and the palette |
+| `Enter` | Open the selected feature from the list, or the selected palette result |
+| `Esc` | Move focus from the feature list to the feature page, or close the palette |
 | `Tab` | Cycle to the next element within the current area (sidebar or feature page) |
-| Type any character | While in the feature list, typing focuses the search box and starts a new query |
+| Type any character | In the feature list, typing opens the palette and continues the search |
 
 ---
 
 ## Requirements
 
-- macOS 12 Monterey or later
-- Apple Silicon and Intel Mac supported
+- macOS 14 Sonoma or later
+- Apple Silicon and Intel Macs (one universal app)
+
+> Since 2.0.0, DevKin is a native Swift app. On macOS 13 or earlier the cask refuses to install or upgrade, so those Macs stay on 1.x. Settings saved by 1.x (language, sidebar, deep-link options) are not carried over and reset once after upgrading.
 
 ---
 
