@@ -1,6 +1,6 @@
 cask "devkin" do
-  version "2.0.0"
-  sha256 "ce02a2ee0dde932cfca377008249eb7a68076f1a13f4117a06303b44f20e7ccf"
+  version "2.0.1"
+  sha256 "1f6e9a25e1e83872a411b7ddd0ecf5b8a80934845685cf8bdd5121bc04ea6661"
 
   url "https://github.com/lsh2613/homebrew-devkin/releases/download/v#{version}/DevKin-#{version}-universal.dmg"
   name "DevKin"
@@ -12,9 +12,10 @@ cask "devkin" do
 
   app "DevKin.app"
 
-  postflight do
-    system_command "/usr/bin/xattr",
-                   args: ["-dr", "com.apple.quarantine", "#{appdir}/DevKin.app"]
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/DevKin.app"],
+        writable_paths: ["{{appdir}}/DevKin.app"]
   end
 
   zap trash: [
