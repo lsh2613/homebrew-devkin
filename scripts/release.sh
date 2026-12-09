@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Deploys a DevKin release: publishes a GitHub Release on homebrew-devkin
-# (dmgs + notes), commits + pushes the regenerated cask, then commits, tags,
+# (universal dmg + notes), commits + pushes the regenerated cask, then commits, tags,
 # and pushes the source version bump. Run `scripts/build.sh <version>` in the
 # DevKin source repo first.
 #
@@ -33,8 +33,7 @@ cd "$ROOT"
 
 TAP_DIR="release/homebrew-devkin"
 TAP_REPO="lsh2613/homebrew-devkin"
-ARM_DMG="release/build/DevKin-${VERSION}-arm64.dmg"
-X64_DMG="release/build/DevKin-${VERSION}-x64.dmg"
+DMG="release/build/DevKin-${VERSION}-universal.dmg"
 
 # --- prechecks: fail before publishing anything ---
 if [[ ! -f "$NOTES_FILE" ]]; then
@@ -42,10 +41,13 @@ if [[ ! -f "$NOTES_FILE" ]]; then
   exit 1
 fi
 
-if [[ ! -f "$ARM_DMG" || ! -f "$X64_DMG" ]]; then
-  echo "Error: dmgs not found — run scripts/build.sh $VERSION first:" >&2
-  echo "  $ARM_DMG" >&2
-  echo "  $X64_DMG" >&2
+if [[ ! -f "$DMG" ]]; then
+  echo "Error: dmg not found — run scripts/build.sh $VERSION first:" >&2
+  echo "  $DMG" >&2
+  exit 1
+fi
+if [[ "$(tr -d '[:space:]' < VERSION)" != "$VERSION" ]]; then
+  echo "Error: VERSION does not contain $VERSION — run scripts/build.sh $VERSION first." >&2
   exit 1
 fi
 
@@ -65,7 +67,7 @@ echo "==> Publishing GitHub Release v$VERSION on $TAP_REPO"
 gh release create "v$VERSION" -R "$TAP_REPO" \
   --title "🚀 v$VERSION" \
   --notes-file "$NOTES_FILE" \
-  "$ARM_DMG" "$X64_DMG"
+  "$DMG"
 
 # --- commit + push the cask ---
 echo "==> Committing + pushing cask (release: v$VERSION)"
@@ -75,7 +77,7 @@ git -C "$TAP_DIR" push
 
 # --- commit the source version bump that build.sh left uncommitted, tag + push ---
 echo "==> Committing + pushing source version bump (release: v$VERSION)"
-git add package.json package-lock.json
+git add VERSION
 git commit -m "release: v$VERSION"
 git tag -f "v$VERSION"
 git push
